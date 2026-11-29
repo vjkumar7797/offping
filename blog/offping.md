@@ -2,6 +2,7 @@
 title: "OffPing: I can text an AI with my mobile data off, for ₹0"
 description: "How I built OffPing, an SMS-to-AI bridge, from a spare Android phone, an old laptop and free software: local models when the internet is down, my existing Claude and ChatGPT plans when it isn't."
 tags: [sms, llm, ollama, tailscale, selfhosted, android]
+date: 2026-11-30
 ---
 
 *AI by SMS, no internet needed.*

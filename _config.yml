@@ -1,6 +1,11 @@
 title: OffPing
-description: AI by SMS, no internet needed.
-theme: jekyll-theme-cayman
+description: "AI by SMS, no internet needed. Text a local or subscription AI from any phone over plain SMS."
+url: https://vjkumar7797.github.io
+baseurl: /offping
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
 plugins:
   - jekyll-relative-links
 relative_links:
