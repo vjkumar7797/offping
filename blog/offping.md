@@ -4,8 +4,6 @@ description: "How I built OffPing, an SMS-to-AI bridge, from a spare Android pho
 tags: [sms, llm, ollama, tailscale, selfhosted, android]
 ---
 
-# OffPing: I can text an AI with my mobile data off, for ₹0
-
 *AI by SMS, no internet needed.*
 
 I wanted to ask an AI a question from my phone, with **mobile data and Wi-Fi switched off**, using the plain
