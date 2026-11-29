@@ -1,0 +1,18 @@
+// Tailscale access policy for OffPing.
+// Replace 100.64.0.1 (server) and 100.64.0.2 (gateway phone) with your devices' Tailscale IPs.
+// Paste into https://login.tailscale.com/admin/acls/file (replaces the default "everyone can reach everything").
+// Effect: only the server may talk to the gateway phone, and only on port 8080. Nothing may reach the phone otherwise,
+// and nothing may reach the server (it also has `tailscale set --shields-up`).
+// NOTE: this blocks every other connection between your devices too. Add rules here if you use Tailscale for anything else.
+{
+	"hosts": {
+		"server":  "100.64.0.1",
+		"gateway": "100.64.0.2",
+	},
+	"acls": [
+		{"action": "accept", "src": ["server"], "dst": ["gateway:8080"]},
+	],
+	"tests": [
+		{"src": "server", "accept": ["gateway:8080"], "deny": ["gateway:22", "gateway:5555"]},
+	],
+}

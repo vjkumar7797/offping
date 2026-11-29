@@ -1,0 +1,11 @@
+.env
+bridge.log
+__pycache__/
+*.apk
+conversations.json*
+.gateway-password*
+.last_poll
+.last_activity
+.busy
+.stay_awake
+sleep_test.log
