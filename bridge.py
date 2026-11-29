@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright (c) 2026 vjkumar7797. Free for non-commercial use; see LICENSE.
-"""OffPing: AI by SMS, no internet needed. SMS <-> LLM bridge for SMS Gateway for Android (Local Server mode).
+"""OffPing: AI by SMS, no internet needed on your phone. SMS <-> LLM bridge for SMS Gateway for Android (Local Server mode).
 
 The server polls the phone's GET /inbox every few seconds, answers new texts
 that start with a trigger word, and replies through POST /messages.
 
-  AI <question>      -> local Ollama model (works with no internet)
+  AI <question>      -> local Ollama model (no internet needed on the server)
   AIPRO <question>   -> Claude subscription via the `claude` CLI (Haiku 5.5, medium effort)
   GPT <question>     -> ChatGPT plan via the `codex` CLI
   <TRIGGER> new      -> forget that conversation and start fresh

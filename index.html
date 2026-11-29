@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>OffPing: text an AI with no internet</title>
+  <title>OffPing: text an AI with no data on your phone</title>
   <meta name="description" content="OffPing answers your questions by plain SMS. Mobile data off, Wi-Fi off, any phone. Runs on a spare Android phone and an old computer, for free.">
   <link rel="canonical" href="https://vjkumar7797.github.io/offping/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="OffPing: text an AI with no internet">
+  <meta property="og:title" content="OffPing: text an AI with no data on your phone">
   <meta property="og:description" content="AI by SMS. Mobile data off, Wi-Fi off, any phone. Free and self-hosted.">
   <meta property="og:url" content="https://vjkumar7797.github.io/offping/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6e4f'/%3E%3Cpath d='M8 23v-3M13 23v-7M18 23v-11M23 23V8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -41,8 +41,8 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">AI by SMS</p>
-          <h1 id="hero-title">Text an AI. <span class="accent">No internet needed.</span></h1>
-          <p class="hero-lede">OffPing answers your questions by plain text message. Mobile data off, Wi-Fi off,
+          <h1 id="hero-title">Text an AI. <span class="accent">No data needed.</span></h1>
+          <p class="hero-lede">OffPing answers your questions by plain text message. Mobile data off, Wi&#8209;Fi off,
             any phone, the Messages app you already have.</p>
           <div class="cta-row">
             <a class="button primary" href="https://github.com/vjkumar7797/offping">Get it on GitHub</a>
@@ -157,8 +157,19 @@
         <h2 id="faq-title">Questions</h2>
         <details>
           <summary>Does my phone need internet?</summary>
-          <p>No. You send and receive ordinary SMS. Only the spare phone and your computer need a network connection, to talk to each other.
-            The free local AI itself doesn't need the internet.</p>
+          <p>No. You send and receive ordinary SMS, with mobile data and Wi&#8209;Fi switched off. Only signal is needed.</p>
+        </details>
+        <details>
+          <summary>Where is internet needed, then?</summary>
+          <p>It depends on where the spare phone is and which AI you ask:</p>
+          <ul class="faq-list">
+            <li><strong>Both devices at home:</strong> the spare phone and your computer only need the same Wi&#8209;Fi router.
+              The router doesn't need a working internet connection, and the <strong>AI</strong> word uses the free AI on
+              your computer, so this setup needs no internet service at all.</li>
+            <li><strong>Spare phone away from home:</strong> it needs mobile data or any Wi&#8209;Fi with internet, so it can
+              reach your computer through a secure private link.</li>
+            <li><strong>AIPRO and GPT:</strong> your computer needs internet, because these use your online Claude and ChatGPT plans.</li>
+          </ul>
         </details>
         <details>
           <summary>What does it cost?</summary>
@@ -192,7 +203,7 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>OffPing</strong> · AI by SMS, no internet needed.</p>
+      <p><strong>OffPing</strong> · AI by SMS. No internet needed on your phone.</p>
       <p>Free for non-commercial use under the
         <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>.
         Source on <a href="https://github.com/vjkumar7797/offping">GitHub</a>.</p>

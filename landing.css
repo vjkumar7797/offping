@@ -214,6 +214,9 @@ main:focus { outline: none; }
 .accordion details[open] > summary::before { rotate: 0deg; }
 .accordion summary:hover { color: var(--accent); }
 .accordion details p { padding-block-end: 1.2rem; padding-inline-start: calc(0.9em + 0.75ch); color: var(--muted); }
+.accordion details p:has(+ .faq-list) { padding-block-end: 0.6rem; }
+.faq-list { display: grid; gap: 0.6rem; padding-block-end: 1.2rem; padding-inline-start: calc(0.9em + 0.75ch + 1.2rem); list-style: disc; color: var(--muted); }
+.faq-list strong { color: var(--text); }
 
 .accordion details::details-content {
   interpolate-size: allow-keywords;

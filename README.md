@@ -1,10 +1,14 @@
 # OffPing
 
-**AI by SMS, no internet needed.**
+**AI by SMS. No internet needed on your phone.**
 
 🌐 **Website:** [vjkumar7797.github.io/offping](https://vjkumar7797.github.io/offping/) · 📖 **The build story:** [blog/offping.md](blog/offping.md)
 
 Text an AI from any phone using plain SMS: no mobile data, no Wi-Fi, no app.
+
+Your phone needs only signal. The spare phone and the server need a network link to each other: the same home
+Wi-Fi router is enough (no internet service required) when both are at home; away from home, the spare phone needs
+mobile data or Wi-Fi with internet. `AIPRO` and `GPT` also need internet on the server.
 
 Zero budget: built from free software, an old laptop and a spare Android phone with an existing SIM.
 The only running cost is SMS on the plans you already have.

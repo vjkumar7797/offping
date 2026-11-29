@@ -5,7 +5,7 @@ tags: [sms, llm, ollama, tailscale, selfhosted, android]
 date: 2026-11-30
 ---
 
-*AI by SMS, no internet needed.*
+*AI by SMS. No internet needed on your phone.*
 
 I wanted to ask an AI a question from my phone, with **mobile data and Wi-Fi switched off**, using the plain
 Messages app every phone already has. No app to install, no data pack, no new monthly bill.
@@ -88,6 +88,16 @@ already pay for.
   now mapped to GSM-7 before sending: straight quotes, plain dashes, no emoji.
 - **Conversations.** Each sender keeps a short memory per trigger word: the last 6 exchanges, reset after 30 minutes
   of silence or on `AI new`. So follow-ups like "and why is it red at sunset?" work.
+
+## Where internet is still needed
+
+"No data" describes my side: the phone I text from needs only signal. The two devices doing the work need a
+network link to each other:
+
+- **Both at home:** the gateway phone and the laptop just share the home Wi-Fi router. The router doesn't need a working
+  internet connection, and `AI` uses the local model, so this setup needs no internet service at all.
+- **Gateway phone away from home:** it needs mobile data or some Wi-Fi with internet, so Tailscale can link it back to the laptop.
+- **`AIPRO` and `GPT`:** the laptop needs internet, because those run on my online Claude and ChatGPT plans.
 
 ## Making it work from anywhere
 
