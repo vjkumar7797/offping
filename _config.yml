@@ -1,0 +1,19 @@
+title: OffPing
+description: AI by SMS, no internet needed.
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - "*.py"
+  - "*.sh"
+  - "*.hujson"
+  - .env.example
+  - LICENSE
