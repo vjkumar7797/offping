@@ -139,7 +139,7 @@ break the zero-budget rule. Shelved for now.
 
 ## The numbers
 
-| | |
+| Measure | Result |
 |---|---|
 | Local model reply, warm | ~8 s |
 | Claude (Haiku) reply | ~6 s |

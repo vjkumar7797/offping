@@ -20,6 +20,10 @@
 - One sleep cycle: woke itself after 62 s; Wi-Fi back in 8 s, everything else in 11 s.
 - A text sent while the server slept was answered and delivered 36 s after it reached the phone.
 
+### Site
+- Blog and docs site on GitHub Pages with a custom layout built to Google Chrome's modern-web-guidance:
+  light/dark mode, accessible tables and code blocks, copy buttons, skip link, system fonts.
+
 ### Known limitations
 - Pictures need MMS. The code doesn't support them yet.
 - After a power cut, the server needs a BIOS "power on with AC" option and, with full-disk encryption, someone to enter the passphrase.
