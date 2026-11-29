@@ -2,7 +2,7 @@
 
 **AI by SMS, no internet needed.**
 
-📖 **Read the story:** [OffPing: I can text an AI with my mobile data off, for ₹0](https://vjkumar7797.github.io/offping/blog/offping.html)
+🌐 **Website:** [vjkumar7797.github.io/offping](https://vjkumar7797.github.io/offping/) · 📖 **The build story:** [blog/offping.md](blog/offping.md)
 
 Text an AI from any phone using plain SMS: no mobile data, no Wi-Fi, no app.
 

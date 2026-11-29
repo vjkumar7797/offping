@@ -21,8 +21,9 @@
 - A text sent while the server slept was answered and delivered 36 s after it reached the phone.
 
 ### Site
-- Blog and docs site on GitHub Pages with a custom layout built to Google Chrome's modern-web-guidance:
-  light/dark mode, accessible tables and code blocks, copy buttons, skip link, system fonts.
+- Website is a single landing page (`index.html`, `landing.css`, `landing.js`) built to Google Chrome's
+  modern-web-guidance: light/dark mode, animated SMS demo with Replay (static under reduced motion), FAQ accordion.
+  The build story stays in the repo as [blog/offping.md](../blog/offping.md).
 
 ### Known limitations
 - Pictures need MMS. The code doesn't support them yet.
