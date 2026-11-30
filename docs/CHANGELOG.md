@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-11-30)
+
+- **Gateway fallback:** `GATEWAY_FALLBACK_URL` lets the bridge reach the phone over home Wi-Fi when Tailscale is down.
+- **Long answers:** up to 900 characters, sent as numbered 300-character parts; text `MORE` for the next part.
+- **Offline fallback:** when the model fails, the closest earlier answer is sent, marked `(offline answer)`.
+- Tests for all three.
+
 ## 1.0.0 (2026-11-29): first public release
 
 - **Bridge** (`bridge.py`, Python standard library only): polls the SMS Gateway for Android inbox and replies by SMS.

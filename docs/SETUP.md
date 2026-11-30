@@ -84,6 +84,7 @@ Needed when the gateway phone isn't on the server's Wi-Fi.
 | Variable | Default | Meaning |
 |---|---|---|
 | `GATEWAY_URL` | required | Gateway phone, `http://IP:8080` |
+| `GATEWAY_FALLBACK_URL` | off | Second address for the same phone (its home Wi-Fi IP). Used only when `GATEWAY_URL` is unreachable; the primary is retried every 60 s. Reserve the phone's IP in your router. |
 | `GATEWAY_USER` / `GATEWAY_PASS` | `sms` / — | From the app's home screen |
 | `ALLOWED_NUMBERS` | required | Comma-separated, with country code (`+91…`) |
 | `OLLAMA_MODEL` | `qwen3:4b-instruct` | Any Ollama model; instruct (non-reasoning) models answer fastest |
@@ -98,7 +99,11 @@ Needed when the gateway phone isn't on the server's Wi-Fi.
 | `SMS_PIN` | off | If set, texts must be `<TRIGGER> <PIN> <question>` |
 | `RATE_PER_HOUR` | `20` | Answers per sender per hour |
 | `RATE_PER_DAY` | `100` | Answers per day in total |
-| `MAX_REPLY_CHARS` | `300` | Reply length cap |
+| `MAX_REPLY_CHARS` | `300` | Characters per SMS reply (2 GSM-7 parts) |
+| `ANSWER_MAX_CHARS` | `900` | Whole answer; split into numbered replies, the rest sent on `MORE` |
+| `CACHE_FILE` | `answer_cache.json` | Past answers for the offline fallback |
+| `CACHE_SIZE` | `500` | Answers kept |
+| `CACHE_MIN_SIMILARITY` | `0.5` | How close a question must be to reuse a cached answer |
 | `POLL_SECONDS` | `5` | Inbox check interval |
 
 ## Hardening

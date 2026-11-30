@@ -40,3 +40,5 @@ Goal: only your phone gets answers, and nobody else can read, send or spend anyt
 - The gateway's local API is plain HTTP. Over Tailscale it's encrypted by WireGuard; on the LAN it isn't, so point the bridge at the Tailscale address.
 - On mobile data the phone may get a public IPv6 address, and Android can't firewall it without root. Use a long random gateway password; it's the main protection there.
 - Tailscale node keys expire after 180 days by default. Leaving expiry on is safer (re-approve twice a year); turning it off is more convenient.
+- **Fallback over home Wi-Fi is unencrypted:** the gateway API is plain HTTP, so on the fallback path the gateway
+  password and message text cross the home Wi-Fi in the clear. Leave `GATEWAY_FALLBACK_URL` unset if others share your Wi-Fi.

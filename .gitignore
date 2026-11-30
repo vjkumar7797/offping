@@ -9,3 +9,4 @@ conversations.json*
 .busy
 .stay_awake
 sleep_test.log
+answer_cache.json*

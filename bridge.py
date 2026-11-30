@@ -27,11 +27,15 @@ import subprocess
 import tempfile
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 GATEWAY_URL = os.environ.get("GATEWAY_URL", "").rstrip("/")  # required, e.g. http://100.x.y.z:8080
+# Optional second address for the same phone, e.g. its home Wi-Fi IP. Used only when GATEWAY_URL can't be reached.
+GATEWAY_FALLBACK_URL = os.environ.get("GATEWAY_FALLBACK_URL", "").rstrip("/")
+PRIMARY_RETRY_SECONDS = 60  # while on the fallback, try the primary again this often
 GATEWAY_USER = os.environ.get("GATEWAY_USER", "sms")
 GATEWAY_PASS = os.environ.get("GATEWAY_PASS", "")
 ALLOWED = {n.strip() for n in os.environ.get("ALLOWED_NUMBERS", "").split(",") if n.strip()}
@@ -42,7 +46,12 @@ AIPRO_MODEL = os.environ.get("AIPRO_MODEL", "claude-haiku-5-5")
 AIPRO_EFFORT = os.environ.get("AIPRO_EFFORT", "medium")
 CODEX_BIN = os.environ.get("CODEX_BIN", "codex")
 CODEX_MODEL = os.environ.get("CODEX_MODEL", "")
-MAX_CHARS = int(os.environ.get("MAX_REPLY_CHARS", "300"))
+MAX_CHARS = int(os.environ.get("MAX_REPLY_CHARS", "300"))        # per SMS reply (2 GSM-7 segments)
+ANSWER_MAX_CHARS = int(os.environ.get("ANSWER_MAX_CHARS", "900"))  # whole answer; split into parts, rest on MORE
+CACHE_FILE = os.environ.get("CACHE_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                       "answer_cache.json"))
+CACHE_SIZE = int(os.environ.get("CACHE_SIZE", "500"))            # past answers kept for the offline fallback
+CACHE_MIN_SIMILARITY = float(os.environ.get("CACHE_MIN_SIMILARITY", "0.5"))
 POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "5"))
 CONTEXT_TURNS = int(os.environ.get("CONTEXT_TURNS", "6"))
 CONTEXT_IDLE_MINUTES = float(os.environ.get("CONTEXT_IDLE_MINUTES", "30"))
@@ -55,7 +64,7 @@ RATE_PER_DAY = int(os.environ.get("RATE_PER_DAY", "100"))    # answered texts in
 
 SYSTEM = (
     "You answer questions sent by SMS. Reply in plain text, no markdown, no emoji, "
-    f"in at most {MAX_CHARS} characters. Be direct. Use the earlier messages in the "
+    f"in at most {ANSWER_MAX_CHARS} characters, most important point first. Be direct. Use the earlier messages in the "
     "conversation for context when the question refers to them."
 )
 
@@ -87,9 +96,78 @@ def gsm_clean(text):
     return " ".join("".join(out).split())
 
 
-def shorten(text):
+def shorten(text, limit=None):
+    limit = limit or ANSWER_MAX_CHARS
     text = gsm_clean(text)
-    return text if len(text) <= MAX_CHARS else text[: MAX_CHARS - 3].rstrip() + "..."
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+
+
+MORE_WORDS = {"more", "next", "continue"}
+LABEL_ROOM = 20  # room for " (10/12, text MORE)" (19 chars) plus a margin
+
+
+def _cut(text, size):
+    """Split point at or before size: prefer a sentence end, then a space."""
+    if len(text) <= size:
+        return len(text)
+    window = text[:size + 1]
+    for sep in (". ", "? ", "! "):
+        i = window.rfind(sep)
+        if i >= size // 2:
+            return i + 1
+    i = window.rfind(" ")
+    return i if i > 0 else size
+
+
+def split_parts(text, size=None):
+    """Split a cleaned answer into SMS-sized parts on sentence/word boundaries, labelled (n/N)."""
+    size = (size or MAX_CHARS) - LABEL_ROOM
+    parts = []
+    while text:
+        n = _cut(text, size)
+        parts.append(text[:n].strip())
+        text = text[n:].strip()
+    if len(parts) == 1:
+        return parts
+    total = len(parts)
+    return [f"{p} ({i}/{total}, text MORE)" if i < total else f"{p} ({i}/{total})"
+            for i, p in enumerate(parts, 1)]
+
+# ---------------------------------------------------------------- offline fallback cache
+
+
+def _words(text):
+    stop = {"a", "an", "the", "is", "are", "was", "what", "why", "how", "of", "to", "in", "on", "for",
+            "and", "or", "do", "does", "i", "me", "my", "you", "it", "be", "can", "please", "tell"}
+    return {w for w in "".join(c.lower() if c.isalnum() else " " for c in text).split() if w not in stop}
+
+
+def load_cache():
+    try:
+        with open(CACHE_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def remember(question, answer):
+    cache = [e for e in load_cache() if e["q"].lower() != question.lower()]
+    cache.append({"q": question, "a": answer})
+    _save_json(CACHE_FILE, cache[-CACHE_SIZE:])
+
+
+def cached_answer(question):
+    """Closest earlier answer (Jaccard similarity of question words), or None."""
+    want = _words(question)
+    if not want:
+        return None
+    best, best_score = None, 0.0
+    for e in load_cache():
+        have = _words(e["q"])
+        score = len(want & have) / len(want | have) if have else 0.0
+        if score > best_score:
+            best, best_score = e, score
+    return best["a"] if best and best_score >= CACHE_MIN_SIMILARITY else None
 
 # ---------------------------------------------------------------- conversation memory
 
@@ -102,12 +180,16 @@ def load_state():
         return {}
 
 
-def save_state(state):
-    tmp = STATE_FILE + ".tmp"
+def _save_json(path, data):
+    tmp = path + ".tmp"
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # never world-readable
     with os.fdopen(fd, "w") as f:
-        json.dump(state, f)
-    os.replace(tmp, STATE_FILE)
+        json.dump(data, f)
+    os.replace(tmp, path)
+
+
+def save_state(state):
+    _save_json(STATE_FILE, state)
 
 
 def get_history(state, key):
@@ -117,10 +199,22 @@ def get_history(state, key):
     return conv["turns"]
 
 
-def add_turn(state, key, question, answer):
+def add_turn(state, key, question, answer, pending=()):
     turns = get_history(state, key) + [[question, answer]]
-    state[key] = {"updated": time.time(), "turns": turns[-CONTEXT_TURNS:]}
+    state[key] = {"updated": time.time(), "turns": turns[-CONTEXT_TURNS:], "pending": list(pending)}
     save_state(state)
+
+
+def pop_pending(state, number, trigger=None):
+    """Next unsent part of the last long answer for this number (optionally for one trigger)."""
+    keys = [f"{number}|{trigger}"] if trigger else [k for k in state if k.startswith(f"{number}|")]
+    keys = [k for k in keys if state.get(k, {}).get("pending")]
+    if not keys:
+        return None
+    key = max(keys, key=lambda k: state[k]["updated"])
+    part = state[key]["pending"].pop(0)
+    save_state(state)
+    return part
 
 
 def transcript(history, question):
@@ -155,7 +249,7 @@ def ask_ollama(question, history=()):
     messages.append({"role": "user", "content": question})
     res = _http("POST", f"{OLLAMA_URL}/api/chat", {
         "model": OLLAMA_MODEL, "stream": False, "think": False, "messages": messages,
-        "options": {"num_predict": 200},
+        "options": {"num_predict": 400},
         "keep_alive": os.environ.get("OLLAMA_KEEP_ALIVE", "24h"),  # avoid ~30 s cold loads
     })
     return res["message"]["content"]
@@ -235,10 +329,51 @@ def _auth_header():
     return {"Authorization": f"Basic {tok}"}
 
 
+class Gateway:
+    """Talks to the gateway phone, falling back to a second address if the primary is unreachable.
+
+    Only connection problems (refused, timeout, no route) trigger the fallback. HTTP errors such as
+    401 come from the phone itself, so they're raised as they are.
+    """
+
+    def __init__(self, primary, fallback=""):
+        self.primary, self.fallback = primary, fallback
+        self.active = primary
+        self.last_primary_try = 0.0
+
+    def _urls(self):
+        if not self.fallback:
+            return [self.primary]
+        if self.active == self.fallback and time.time() - self.last_primary_try < PRIMARY_RETRY_SECONDS:
+            return [self.fallback]           # don't wait on a dead primary every poll
+        return [self.primary, self.fallback]
+
+    def request(self, method, path, body=None, timeout=20):
+        last_error = None
+        for base in self._urls():
+            if base == self.primary:
+                self.last_primary_try = time.time()
+            try:
+                result = _http(method, base + path, body, headers=_auth_header(),
+                               timeout=timeout if base == self.fallback or not self.fallback else min(timeout, 8))
+            except urllib.error.HTTPError:
+                raise
+            except (urllib.error.URLError, OSError) as e:
+                last_error = e
+                continue
+            if base != self.active:
+                print(f"gateway: now using {'fallback' if base == self.fallback else 'primary'} {base}", flush=True)
+                self.active = base
+            return result
+        raise last_error
+
+
+GATEWAY = Gateway(GATEWAY_URL, GATEWAY_FALLBACK_URL)
+
+
 def send_sms(number, text):
-    return _http("POST", f"{GATEWAY_URL}/messages",
-                 {"textMessage": {"text": text}, "phoneNumbers": [number]},
-                 headers=_auth_header(), timeout=30)
+    return GATEWAY.request("POST", "/messages",
+                           {"textMessage": {"text": text}, "phoneNumbers": [number]}, timeout=30)
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -254,7 +389,7 @@ def mark(name):
 
 def fetch_inbox(since_iso):
     q = urllib.parse.urlencode({"type": "SMS", "limit": 50, "from": since_iso})
-    return _http("GET", f"{GATEWAY_URL}/inbox?{q}", headers=_auth_header(), timeout=20)
+    return GATEWAY.request("GET", f"/inbox?{q}", timeout=20)
 
 
 def handle(msg, state, limiter):
@@ -262,9 +397,13 @@ def handle(msg, state, limiter):
     if number not in ALLOWED:
         print(f"ignored sender {number}", flush=True)
         return
-    trigger, question = route(msg.get("contentPreview", ""))
+    text = msg.get("contentPreview", "")
+    trigger, question = route(text)
     if not trigger:
-        return
+        if text.strip().lower().rstrip(".!") in MORE_WORDS:
+            trigger, question = "", "more"      # continue whichever answer is waiting
+        else:
+            return
     if not limiter.allow(number):
         print(f"rate limit hit for {number}; not answering", flush=True)
         return
@@ -281,7 +420,10 @@ def handle(msg, state, limiter):
 
 def _answer(number, trigger, question, state):
     key = f"{number}|{trigger}"
-    if question.lower().rstrip(".!") in RESET_WORDS:
+    command = question.lower().rstrip(".!")
+    if command in MORE_WORDS:
+        answer = pop_pending(state, number, trigger or None) or "Nothing more to send. Ask a new question."
+    elif command in RESET_WORDS:
         state.pop(key, None)
         save_state(state)
         answer = f"OK, new {trigger.upper()} conversation started."
@@ -289,11 +431,20 @@ def _answer(number, trigger, question, state):
         history = get_history(state, key)
         print(f"<- {number} [{trigger}, {len(history)} earlier]: {question}", flush=True)
         try:
-            answer = shorten(BACKENDS[trigger](question, history))
-            add_turn(state, key, question, answer)
+            full = shorten(BACKENDS[trigger](question, history))
+            parts = split_parts(full)
+            answer = parts[0]
+            add_turn(state, key, question, full, pending=parts[1:])
+            remember(question, full)
         except Exception as e:
-            answer = "Sorry, the model failed to answer."
             print(f"model error: {e}", flush=True)
+            cached = cached_answer(question)
+            if cached:
+                parts = split_parts("(offline answer) " + cached)
+                answer = parts[0]
+                add_turn(state, key, question, cached, pending=parts[1:])
+            else:
+                answer = "Sorry, the model failed to answer, and there's no saved answer to a similar question."
     print(f"-> {number}: {answer}", flush=True)
     try:
         send_sms(number, answer)
@@ -309,7 +460,8 @@ def main():
     since = datetime.now(timezone.utc).isoformat(timespec="seconds")
     seen, state = {}, load_state()   # message id -> createdAt
     limiter = RateLimiter(RATE_PER_HOUR, RATE_PER_DAY)
-    print(f"polling {GATEWAY_URL} every {POLL_SECONDS}s; allowed={sorted(ALLOWED)}; "
+    print(f"polling {GATEWAY_URL}" + (f" (fallback {GATEWAY_FALLBACK_URL})" if GATEWAY_FALLBACK_URL else "")
+          + f" every {POLL_SECONDS}s; allowed={sorted(ALLOWED)}; "
           f"triggers={sorted(BACKENDS)}; pin={'on' if SMS_PIN else 'off'}; "
           f"limits={RATE_PER_HOUR}/h per sender, {RATE_PER_DAY}/day", flush=True)
     while True:

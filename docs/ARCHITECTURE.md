@@ -66,3 +66,19 @@ When none of these apply and no SSH session is open, it runs `rtcwake -m mem -s 
 alarm. After waking it waits up to `WAKE_GRACE` (60 s) for the bridge's first inbox check, so texts that arrived during
 sleep are seen. Texts are never lost: they wait in the phone's inbox. The lid switch is set to `ignore`, because a
 lid-triggered sleep would have no wake alarm.
+
+## Gateway fallback
+
+`GATEWAY_URL` (the phone's Tailscale address) is the primary. If `GATEWAY_FALLBACK_URL` is set (the phone's home
+Wi-Fi address), connection failures on the primary switch the bridge to the fallback (logged as
+`gateway: now using fallback ...`), and it tries the primary again every 60 s. HTTP errors such as 401 come from the
+phone itself, so they never trigger the fallback. With both devices at home this keeps working even without Tailscale.
+
+## Long answers and the offline fallback
+
+- **Parts:** answers can be up to `ANSWER_MAX_CHARS` (900). They're split on sentence or word boundaries into replies of
+  at most `MAX_REPLY_CHARS` (300), labelled `(1/3, text MORE)`. Only the first is sent; texting `MORE` (or `AI more`)
+  sends the next, which saves SMS when the first part is enough.
+- **Offline fallback:** answered questions are stored in `answer_cache.json` (600, git-ignored, last 500). If the
+  model fails, the bridge replies with the closest earlier answer (Jaccard similarity of question words, at least 0.5),
+  prefixed `(offline answer)`.

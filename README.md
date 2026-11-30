@@ -27,6 +27,7 @@ Your phone ──SMS──▶ Gateway phone (Android + SIM) ◀──Wi-Fi / Tai
 | `AIPRO <question>` | Claude subscription via `claude` CLI: Haiku 5.5, medium effort | Yes |
 | `GPT <question>` | ChatGPT plan via `codex` CLI (**experimental**, not yet tested end to end) | Yes |
 | `<TRIGGER> new` | Forget that conversation, start fresh | No |
+| `MORE` | Next part of a long answer | No |
 
 With `SMS_PIN` set, put the PIN right after the trigger: `AI 4821 why is the sky blue?`
 
